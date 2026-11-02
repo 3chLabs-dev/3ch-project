@@ -1,0 +1,37 @@
+name: OFFICE completed Actions report
+on:
+  workflow_run:
+    workflows: ["Deploy API", "Deploy Web"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: office-completion-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+  cancel-in-progress: false
+jobs:
+  report:
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      contains(fromJSON('["push","workflow_dispatch","schedule"]'), github.event.workflow_run.event)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Never check out the triggering SHA or execute source artifacts/log contents.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: OFFICE - completed checks, builds and deployments
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OFFICE_INGEST_URL: ${{ vars.OFFICE_GITHUB_INGEST_URL }}
+          OFFICE_GITHUB_SECRET: ${{ secrets.OFFICE_GITHUB_SECRET }}
+        run: node .github/scripts/office-actions-report.mjs

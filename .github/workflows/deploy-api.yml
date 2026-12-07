@@ -135,4 +135,3 @@ jobs:
                 timestamp: "${{ github.event.head_commit.timestamp }}"
               }]
             }' | curl -s -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @-
-

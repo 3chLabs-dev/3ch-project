@@ -56,10 +56,15 @@ jobs:
           script: |
             set -e
 
-            cd /opt/3ch-api/3ch-project
+            export PATH="/opt/woorileague-node/bin:$PATH"
+            set -a
+            . /etc/woorileague/production-db.env
+            set +a
+
+            cd /opt/woorileague-app/3ch-project
 
             echo "==> git pull"
-            git pull origin main
+            git pull --ff-only origin main
 
             echo "==> npm ci"
             cd 3ch-api
@@ -80,11 +85,9 @@ jobs:
             .venv-omr/bin/python -m pip install -r scripts/requirements-omr.txt
             .venv-omr/bin/python -m pip install -r scripts/requirements-ocr.txt
 
-            echo "==> pm2 restart"
-            export OMR_PYTHON_BIN="$PWD/.venv-omr/bin/python"
-            export OCR_PYTHON_BIN="$PWD/.venv-omr/bin/python"
-            export OCR_TESSERACT_CMD="$(command -v tesseract)"
-            pm2 restart 3ch-api --update-env || pm2 start src/server.js --name 3ch-api
+            echo "==> restart Woorileague API"
+            sudo systemctl restart woorileague-api.service
+            sudo systemctl is-active --quiet woorileague-api.service
 
             echo "==> done"
 
@@ -132,3 +135,4 @@ jobs:
                 timestamp: "${{ github.event.head_commit.timestamp }}"
               }]
             }' | curl -s -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d @-
+

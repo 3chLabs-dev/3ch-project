@@ -1,0 +1,6 @@
+# Preserve the image-scanning runtime verified during the Lightsail migration.
+numpy==2.4.4
+opencv-python-headless==4.13.0.92
+packaging==26.2
+pillow==12.2.0
+pytesseract==0.3.13

@@ -82,8 +82,8 @@ jobs:
             echo "==> python image scanning dependencies"
             python3 -m venv .venv-omr
             .venv-omr/bin/python -m pip install --upgrade pip
-            .venv-omr/bin/python -m pip install -r scripts/requirements-omr.txt
-            .venv-omr/bin/python -m pip install -r scripts/requirements-ocr.txt
+            .venv-omr/bin/python -m pip install -r scripts/requirements-omr.txt -c scripts/requirements-runtime-constraints.txt
+            .venv-omr/bin/python -m pip install -r scripts/requirements-ocr.txt -c scripts/requirements-runtime-constraints.txt
 
             echo "==> restart Woorileague API"
             sudo systemctl restart woorileague-api.service
